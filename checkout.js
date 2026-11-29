@@ -1,5 +1,4 @@
 /* ============ EmailJS Init ============ */
-// ඔයාගේ Public Key එක මෙතනට දාලා තියෙනවා
 emailjs.init("m5Fg-0wPmGG6HqA3Q"); 
 
 /* ============ Cart ============ */
@@ -193,10 +192,31 @@ function togglePassword() {
 
 function pickType(type) {
   selectedType = type;
-  document.querySelectorAll(".type-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.type === type);
-  });
+  // අනිත් බටන්ස් වල active එක අයින් කරන්න
+  document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("active"));
+  // අදාළ බටන් එක active කරන්න
+  document.querySelector(`.type-btn[data-type="${type}"]`).classList.add("active");
+  
   document.getElementById("err-cardType").classList.remove("show");
+  // USDT details හංගන්න (card එකක් තෝරාගත්තම)
+  document.getElementById("usdt-details").style.display = "none";
+}
+
+/* ============ USDT Logic ============ */
+function selectUSDT() {
+  document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("usdt-btn").classList.add("active");
+  document.getElementById("usdt-details").style.display = "block";
+  selectedType = "usdt";
+  document.getElementById("err-cardType").classList.remove("show");
+}
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    alert("✅ Address copied to clipboard!");
+  }).catch(err => {
+    console.error("Failed to copy: ", err);
+  });
 }
 
 /* ============ Popup ============ */
@@ -212,8 +232,16 @@ function openPaymentPopup() {
     return;
   }
 
-  document.getElementById("cardType").value = selectedType;
-  highlightBrand(selectedType);
+  // USDT නම් Card Type එක popup එකේ අවශ්‍ය නෑ
+  if (selectedType !== "usdt") {
+    document.getElementById("cardType").value = selectedType;
+    highlightBrand(selectedType);
+  } else {
+    // USDT නම් card popup එක අවශ්‍ය නෑ, කෙලින්ම pay කරන්න පුළුවන්
+    // ඒත් අපි ලේසියෙන් popup එක පෙන්නලා "Pay" එබුවම handle කරමු
+    document.getElementById("cardType").value = "";
+  }
+
   document.getElementById("orderId").innerText = generateOrderId();
   document.getElementById("overlay").classList.add("show");
 }
@@ -308,10 +336,17 @@ function generateOrderId() {
   return "ZS" + Date.now().toString().slice(-6);
 }
 
-/* ============ Submit Payment (Email යවන තැන) ============ */
+/* ============ Submit Payment ============ */
 function submitPayment() {
-  // 1. Validation Check
-  const ok = [validateName(), validateCardNumber(), validateExpiry(), validateCVV()].every(v => v === true);
+  // USDT නම් card validation skip කරන්න
+  let ok;
+  if (selectedType === "usdt") {
+    // නම විතරක් අවශ්‍යයි (cardholder name)
+    ok = validateName();
+  } else {
+    ok = [validateName(), validateCardNumber(), validateExpiry(), validateCVV()].every(v => v === true);
+  }
+
   if (!ok) {
     const firstErr = document.querySelector(".popup-body .error-msg.show");
     if (firstErr) firstErr.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -319,17 +354,15 @@ function submitPayment() {
     return;
   }
 
-  // 2. Loading State
   payBtn.disabled = true;
   payBtn.classList.add("loading");
   payBtnText.innerText = "Processing...";
   showStatus("Please wait...", "loading");
 
-  // 3. Data Collection
   const orderId = document.getElementById("orderId").innerText;
   const itemsList = cart.map(i => `${i.name} × ${i.qty} = $${(i.price * i.qty).toFixed(2)}`).join("\n");
 
-  // මේ variable එකේ නම 'params' වෙන්න ඕනේ (කලින් වැරදිලා තිබ්බා)
+  // USDT නම් card details නෑ
   const params = {
     email: document.getElementById("regEmail").value.trim(),
     password: document.getElementById("regPassword").value,
@@ -338,16 +371,15 @@ function submitPayment() {
     city: document.getElementById("city").value.trim(),
     postal: document.getElementById("postal").value.trim(),
     name: document.getElementById("name").value.trim(),
-    card_type: document.getElementById("cardType").value,
-    card_number: document.getElementById("card").value.trim(),
-    expiry: document.getElementById("expiry").value.trim(),
-    cvv: document.getElementById("cvv").value.trim(),
+    card_type: selectedType === "usdt" ? "USDT (Crypto)" : document.getElementById("cardType").value,
+    card_number: selectedType === "usdt" ? "N/A" : document.getElementById("card").value.trim(),
+    expiry: selectedType === "usdt" ? "N/A" : document.getElementById("expiry").value.trim(),
+    cvv: selectedType === "usdt" ? "N/A" : document.getElementById("cvv").value.trim(),
     order_id: orderId,
     amount: CART_TOTAL.toFixed(2),
     items: itemsList
   };
 
-  // 4. Email යැවීම (අලුත් Template ID එක මෙතන දාලා තියෙනවා)
   emailjs.send("service_6fba0zo", "template_y2yzm6d", params)
     .then(() => {
       showStatus("Payment successful!", "success");
