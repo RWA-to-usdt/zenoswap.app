@@ -72,8 +72,18 @@
 </footer>
 
 <script>
-  // Services ඩේටා
+  // Services ඩේටා (POS Terminal එක මුලටම දාලා තියෙනවා)
   const SERVICES = [
+    {
+      id: "s0", // මේක අලුත්ම එක
+      name: "Custom POS Terminal Software",
+      desc: "Tailor-made POS software for card machines. Accept payments, manage inventory, and track sales in real-time.",
+      price: 299.00,
+      oldPrice: 499.00,
+      emoji: "💳",
+      badge: "Premium",
+      type: "service"
+    },
     {
       id: "s1",
       name: "Shared Web Hosting",
@@ -178,7 +188,7 @@
     // Save කරනවා
     localStorage.setItem("zenoswap_cart", JSON.stringify(cart));
 
-    // User ට පෙන්නන්න Toast එකක් (මේක පොඩි alert එකක් විදිහට තියමු)
+    // User ට පෙන්නන්න Toast එකක්
     alert(`✅ ${service.name} added to cart!\nGo to shop to checkout.`);
   }
 </script>
