@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Services — ZenoSwap</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">Z</span>
+      <span>zenoswap</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Shop</a>
+      <a href="services.html" style="color:#4f46e5; font-weight:600;">Services</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="returns.html">Returns</a>
+    </nav>
+    <a href="index.html" class="back-link">← Back to shop</a>
+  </div>
+</header>
+
+<section class="hero" style="padding: 60px 24px;">
+  <div class="hero-content">
+    <h1 style="font-size: 36px;">Digital Services & Software</h1>
+    <p>Hosting, custom web development, and software solutions for your business.</p>
+  </div>
+</section>
+
+<section class="products">
+  <div class="section-head">
+    <h2>Our Services</h2>
+    <p>Professional solutions tailored to your needs</p>
+  </div>
+
+  <div class="product-grid" id="servicesGrid">
+    <!-- Services will be loaded by JS -->
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-col footer-brand">
+      <div class="logo"><span class="logo-mark">Z</span><span>zenoswap</span></div>
+      <p class="footer-desc">Premium tech accessories, honest prices, shipped worldwide.</p>
+      <div class="social-row">
+        <a href="#" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+        <a href="#" aria-label="Twitter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-col"><h4>Shop</h4><ul><li><a href="index.html">All Products</a></li><li><a href="#">Audio</a></li><li><a href="#">Wearables</a></li><li><a href="#">Accessories</a></li><li><a href="#">Smart Home</a></li></ul></div>
+    <div class="footer-col"><h4>Customer Care</h4><ul><li><a href="contact.html">Contact Us</a></li><li><a href="returns.html">Return & Refund</a></li><li><a href="shipping.html">Shipping Info</a></li><li><a href="#">FAQ</a></li><li><a href="#">Track Order</a></li></ul></div>
+    <div class="footer-col"><h4>Company</h4><ul><li><a href="about.html">About Us</a></li><li><a href="services.html">Digital Services</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms & Conditions</a></li></ul></div>
+    <div class="footer-col">
+      <h4>Get in Touch</h4>
+      <ul class="contact-list">
+        <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>support@zenoswap.app</li>
+        <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>+1 (415) 555-0142</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 ZenoSwap Inc. All rights reserved.</p>
+    <p class="footer-legal"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="returns.html">Returns</a> · <a href="shipping.html">Shipping</a></p>
+  </div>
+</footer>
+
+<script>
+  // Services ඩේටා
+  const SERVICES = [
+    {
+      id: "s1",
+      name: "Shared Web Hosting",
+      desc: "Fast, reliable hosting with free SSL & 24/7 support.",
+      price: 9.99,
+      oldPrice: 14.99,
+      emoji: "🌐",
+      badge: "Popular",
+      type: "service"
+    },
+    {
+      id: "s2",
+      name: "Custom Website Development",
+      desc: "Modern, responsive website built for your business.",
+      price: 499.00,
+      oldPrice: 799.00,
+      emoji: "💻",
+      badge: "Best Value",
+      type: "service"
+    },
+    {
+      id: "s3",
+      name: "E-Commerce Store Setup",
+      desc: "Full online store with payment gateway integration.",
+      price: 899.00,
+      oldPrice: 1299.00,
+      emoji: "🛒",
+      badge: "New",
+      type: "service"
+    },
+    {
+      id: "s4",
+      name: "SEO Optimization",
+      desc: "Rank higher on Google and get more organic traffic.",
+      price: 199.00,
+      oldPrice: 299.00,
+      emoji: "📈",
+      badge: null,
+      type: "service"
+    },
+    {
+      id: "s5",
+      name: "Website Maintenance",
+      desc: "Monthly updates, backups, and security monitoring.",
+      price: 49.99,
+      oldPrice: 79.99,
+      emoji: "🛠️",
+      badge: "Recurring",
+      type: "service"
+    },
+    {
+      id: "s6",
+      name: "Mobile App Development",
+      desc: "iOS & Android apps built with Flutter.",
+      price: 1499.00,
+      oldPrice: 1999.00,
+      emoji: "📱",
+      badge: "Premium",
+      type: "service"
+    }
+  ];
+
+  const grid = document.getElementById("servicesGrid");
+
+  // Services ටික Render කිරීම
+  grid.innerHTML = SERVICES.map(s => `
+    <div class="product-card">
+      <div class="product-img">
+        ${s.badge ? `<span class="product-badge">${s.badge}</span>` : ""}
+        <span style="font-size: 64px;">${s.emoji}</span>
+      </div>
+      <div class="product-body">
+        <div class="product-name">${s.name}</div>
+        <div class="product-desc">${s.desc}</div>
+        <div class="product-foot">
+          <div class="price-box">
+            <span class="product-price">$${s.price.toFixed(2)}</span>
+            ${s.oldPrice ? `<span class="product-old-price">$${s.oldPrice.toFixed(2)}</span>` : ""}
+          </div>
+          <button class="add-btn" onclick="addServiceToCart('${s.id}')">Add</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  // Service එකක් Cart එකට එකතු කිරීමේ function එක
+  function addServiceToCart(id) {
+    const service = SERVICES.find(s => s.id === id);
+    if (!service) return;
+
+    // Local storage එකේ තියෙන පරණ cart එක ගන්නවා
+    let cart = JSON.parse(localStorage.getItem("zenoswap_cart") || "[]");
+
+    // දැනටමත් cart එකේ තියෙනවද බලනවා
+    const existing = cart.find(i => i.id === id);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ ...service, qty: 1 });
+    }
+
+    // Save කරනවා
+    localStorage.setItem("zenoswap_cart", JSON.stringify(cart));
+
+    // User ට පෙන්නන්න Toast එකක් (මේක පොඩි alert එකක් විදිහට තියමු)
+    alert(`✅ ${service.name} added to cart!\nGo to shop to checkout.`);
+  }
+</script>
+</body>
+</html>
