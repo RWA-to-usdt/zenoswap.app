@@ -108,25 +108,32 @@
       <div id="usdt-details" style="display: none; background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 20px; text-align: center;">
         <p style="font-size: 14px; color: #475569; margin-bottom: 15px;">Send payment to:</p>
         
-        <div style="display: flex; flex-direction: column; gap: 15px; align-items: center;">
-          <div style="background: white; padding: 10px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=TS9RE43SRTGGdM87r2TKtitbGNkQgnAYYu" alt="TRC20 QR" width="140" height="140">
-          </div>
-          <div style="width: 100%; text-align: left;">
-            <p style="font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 4px;">TRC-20 Address (Tron)</p>
-            <div style="background: white; padding: 8px 12px; border-radius: 6px; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
-              <code style="font-size: 11px; color: #1e293b;">TS9RE43SRTGGdM87r2TKtitbGNkQgnAYYu</code>
-              <button onclick="copyToClipboard('TS9RE43SRTGGdM87r2TKtitbGNkQgnAYYu')" style="background: none; border: none; cursor: pointer; font-size: 14px;">📋</button>
+        <div style="display: flex; flex-direction: column; gap: 20px; align-items: center;">
+          
+          <!-- TRC-20 -->
+          <div style="width: 100%; background: white; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;">
+            <p style="font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 8px;">TRC-20 (Tron Network)</p>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=TS9RE43SRTGGdM87r2TKtitbGNkQgnAYYu" alt="TRC20 QR" width="80" height="80" style="border-radius: 6px;">
+              <div style="flex: 1; text-align: left;">
+                <code style="font-size: 11px; color: #475569; word-break: break-all;">TS9RE43SRTGGdM87r2TKtitbGNkQgnAYYu</code>
+                <button onclick="copyToClipboard('TS9RE43SRTGGdM87r2TKtitbGNkQgnAYYu')" style="background: #eef2ff; color: #4f46e5; border: none; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; margin-top: 5px;">Copy</button>
+              </div>
             </div>
           </div>
 
-          <div style="width: 100%; text-align: left;">
-            <p style="font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 4px;">ERC-20 Address (Ethereum)</p>
-            <div style="background: white; padding: 8px 12px; border-radius: 6px; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
-              <code style="font-size: 11px; color: #1e293b;">0xba8e580344fe05fe365ab604cc0f908f2b2d4278</code>
-              <button onclick="copyToClipboard('0xba8e580344fe05fe365ab604cc0f908f2b2d4278')" style="background: none; border: none; cursor: pointer; font-size: 14px;">📋</button>
+          <!-- ERC-20 -->
+          <div style="width: 100%; background: white; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;">
+            <p style="font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 8px;">ERC-20 (Ethereum Network)</p>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=0xba8e580344fe05fe365ab604cc0f908f2b2d4278" alt="ERC20 QR" width="80" height="80" style="border-radius: 6px;">
+              <div style="flex: 1; text-align: left;">
+                <code style="font-size: 11px; color: #475569; word-break: break-all;">0xba8e580344fe05fe365ab604cc0f908f2b2d4278</code>
+                <button onclick="copyToClipboard('0xba8e580344fe05fe365ab604cc0f908f2b2d4278')" style="background: #eef2ff; color: #4f46e5; border: none; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; margin-top: 5px;">Copy</button>
+              </div>
             </div>
           </div>
+
         </div>
       </div>
 
@@ -147,7 +154,7 @@
   </div>
 </div>
 
-<!-- PAYMENT POPUP -->
+<!-- PAYMENT POPUP (CARD ONLY) -->
 <div class="overlay" id="overlay">
   <div class="popup">
     <div class="popup-header">
@@ -225,7 +232,8 @@
   </div>
 </div>
 
-<div class="overlay" id="successOverlay">
+<!-- SUCCESS POPUP (FOR USDT) -->
+<div class="overlay" id="usdtSuccessOverlay">
   <div class="success-box">
     <div class="check-circle">
       <svg viewBox="0 0 52 52">
@@ -233,9 +241,10 @@
         <path fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" d="M14 27l8 8 16-16"/>
       </svg>
     </div>
-    <h2>Payment Successful!</h2>
-    <p>Thank you for shopping with ZenoSwap.</p>
-    <p class="order-ref">Order #<span id="successOrderId"></span></p>
+    <h2>Payment Pending Verification</h2>
+    <p>Please complete the USDT transfer using the details provided.</p>
+    <p>We will verify and ship your order once the transaction is confirmed.</p>
+    <p class="order-ref">Order #<span id="usdtSuccessOrderId"></span></p>
     <a href="index.html" class="back-shop-btn">Back to Shop</a>
   </div>
 </div>
