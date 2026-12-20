@@ -6,6 +6,180 @@
 <title>Digital Services — ZenoSwap</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="style.css">
+<style>
+  /* Dropdown modal styles */
+  .dropdown-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .dropdown-modal-overlay.active {
+    display: flex;
+  }
+  .dropdown-modal {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 460px;
+    width: 100%;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    animation: modalPop 0.2s ease;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  @keyframes modalPop {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .dropdown-modal h3 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    color: #111827;
+  }
+  .dropdown-modal .modal-sub {
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: #6b7280;
+  }
+  .dropdown-field {
+    margin-bottom: 16px;
+  }
+  .dropdown-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+  }
+  .dropdown-field select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 15px;
+    background: #fff;
+    color: #111827;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .dropdown-field select:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+  }
+  /* Price preview box */
+  .price-preview {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 4px 0 16px;
+  }
+  .price-preview .pp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 6px;
+  }
+  .price-preview .pp-row:last-child {
+    margin-bottom: 0;
+  }
+  .price-preview .pp-total {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .price-preview .pp-total span {
+    color: #4f46e5;
+  }
+  /* Warning box */
+  .warning-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .warning-box .warn-icon {
+    font-size: 18px;
+    line-height: 1;
+    margin-top: 1px;
+  }
+  .warning-box .warn-text {
+    font-size: 13px;
+    color: #991b1b;
+    line-height: 1.45;
+  }
+  .warning-box .warn-text strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+  .warning-box.crypto {
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+  .warning-box.crypto .warn-text {
+    color: #92400e;
+  }
+  .dropdown-modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .dropdown-modal-actions button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.15s;
+  }
+  .dropdown-modal-actions button:hover {
+    opacity: 0.88;
+  }
+  .btn-cancel {
+    background: #f3f4f6;
+    color: #374151;
+  }
+  .btn-confirm {
+    background: #4f46e5;
+    color: #fff;
+  }
+  /* Product card notice badges */
+  .service-notice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .service-notice span {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .notice-time {
+    background: #fef2f2;
+    color: #991b1b;
+  }
+  .notice-crypto {
+    background: #fffbeb;
+    color: #92400e;
+  }
+</style>
 </head>
 <body>
 
@@ -44,6 +218,61 @@
   </div>
 </section>
 
+<!-- Dropdown Modal -->
+<div class="dropdown-modal-overlay" id="dropdownModalOverlay">
+  <div class="dropdown-modal">
+    <h3 id="modalItemName">Select Options</h3>
+    <p class="modal-sub" id="modalItemDesc"></p>
+
+    <div class="dropdown-field">
+      <label for="dropdown1" id="label1">Bank</label>
+      <select id="dropdown1"></select>
+    </div>
+
+    <div class="dropdown-field">
+      <label for="dropdown2" id="label2">Level</label>
+      <select id="dropdown2"></select>
+    </div>
+
+    <!-- Price preview -->
+    <div class="price-preview">
+      <div class="pp-row">
+        <span>Base price</span>
+        <span id="ppBase">$6,000.00</span>
+      </div>
+      <div class="pp-row">
+        <span>Level surcharge</span>
+        <span id="ppSurcharge">+$0.00</span>
+      </div>
+      <div class="pp-row">
+        <span class="pp-total">Total</span>
+        <span class="pp-total" id="ppTotal">$6,000.00</span>
+      </div>
+    </div>
+
+    <!-- Warnings -->
+    <div class="warning-box">
+      <span class="warn-icon">⏱️</span>
+      <div class="warn-text">
+        <strong>Rental time: STRICTLY 24 HOURS</strong>
+        Access expires exactly 24 hours after activation. No extensions, no refunds after activation.
+      </div>
+    </div>
+    <div class="warning-box crypto">
+      <span class="warn-icon">₿</span>
+      <div class="warn-text">
+        <strong>Payment: CRYPTO ONLY</strong>
+        We accept cryptocurrency payments only (BTC, ETH, USDT). No cards, no PayPal, no bank transfers.
+      </div>
+    </div>
+
+    <div class="dropdown-modal-actions">
+      <button class="btn-cancel" onclick="closeDropdownModal()">Cancel</button>
+      <button class="btn-confirm" onclick="confirmDropdownSelection()">Add to Cart</button>
+    </div>
+  </div>
+</div>
+
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-col footer-brand">
@@ -72,10 +301,115 @@
 </footer>
 
 <script>
-  // Services ඩේටා (POS Terminal එක මුලටම දාලා තියෙනවා)
+  // ===== World's Major Banks (200+) =====
+  const WORLD_BANKS = [
+    // USA
+    "JPMorgan Chase (USA)","Bank of America (USA)","Citigroup (USA)","Wells Fargo (USA)",
+    "Goldman Sachs (USA)","Morgan Stanley (USA)","U.S. Bank (USA)","PNC Financial (USA)",
+    "Truist Financial (USA)","Capital One (USA)","TD Bank USA (USA)","Fifth Third Bank (USA)",
+    "KeyCorp (USA)","Regions Financial (USA)","M&T Bank (USA)","Huntington Bancshares (USA)",
+    "Ally Financial (USA)","Charles Schwab Bank (USA)","American Express Bank (USA)","Discover Bank (USA)",
+    // UK
+    "HSBC (UK)","Barclays (UK)","Lloyds Banking Group (UK)","NatWest Group (UK)",
+    "Standard Chartered (UK)","Santander UK (UK)","Nationwide Building Society (UK)","TSB Bank (UK)",
+    "Virgin Money (UK)","Metro Bank (UK)","Monzo (UK)","Revolut (UK)",
+    // Europe
+    "Santander (Spain)","BBVA (Spain)","CaixaBank (Spain)","Bankia (Spain)",
+    "BNP Paribas (France)","Crédit Agricole (France)","Société Générale (France)","Crédit Mutuel (France)",
+    "BPCE (France)","La Banque Postale (France)","Deutsche Bank (Germany)","Commerzbank (Germany)",
+    "DZ Bank (Germany)","KfW (Germany)","Landesbank Baden-Württemberg (Germany)","Bayerische Landesbank (Germany)",
+    "UniCredit (Italy)","Intesa Sanpaolo (Italy)","Banco BPM (Italy)","Monte dei Paschi (Italy)",
+    "ING Group (Netherlands)","Rabobank (Netherlands)","ABN AMRO (Netherlands)","de Volksbank (Netherlands)",
+    "UBS (Switzerland)","Credit Suisse (Switzerland)","Raiffeisen (Switzerland)","Julius Baer (Switzerland)",
+    "Nordea (Nordics)","Danske Bank (Denmark)","SEB (Sweden)","Swedbank (Sweden)",
+    "Handelsbanken (Sweden)","DNB (Norway)","OP Financial (Finland)","Sydbank (Denmark)",
+    "PKO Bank Polski (Poland)","Bank Pekao (Poland)","mBank (Poland)","ING Bank Śląski (Poland)",
+    "Česká spořitelna (Czech Republic)","Komerční banka (Czech Republic)","Moneta Money Bank (Czech Republic)","Raiffeisenbank Czech (Czech Republic)",
+    "OTP Bank (Hungary)","K&H Bank (Hungary)","Erste Group (Austria)","Raiffeisen Bank International (Austria)",
+    "Belfius (Belgium)","KBC Bank (Belgium)","BNP Paribas Fortis (Belgium)","AIB (Ireland)",
+    "Bank of Ireland (Ireland)","National Bank of Greece (Greece)","Alpha Bank (Greece)","Eurobank (Greece)",
+    "Piraeus Bank (Greece)","Ziraat Bankası (Turkey)","İşbank (Turkey)","Garanti BBVA (Turkey)",
+    "Akbank (Turkey)","Yapı Kredi (Turkey)","Sberbank (Russia)","VTB Bank (Russia)",
+    "Alfa-Bank (Russia)","Gazprombank (Russia)","Tinkoff Bank (Russia)","PrivatBank (Ukraine)",
+    "Oschadbank (Ukraine)","Raiffeisen Bank Aval (Ukraine)","Swedbank (Estonia)","SEB (Latvia)",
+    "Swedbank (Lithuania)","LHV Pank (Estonia)",
+    // Middle East
+    "First Abu Dhabi Bank (UAE)","Emirates NBD (UAE)","Mashreq Bank (UAE)","Abu Dhabi Commercial Bank (UAE)",
+    "Dubai Islamic Bank (UAE)","Qatar National Bank (Qatar)","Qatar Islamic Bank (Qatar)","National Bank of Kuwait (Kuwait)",
+    "Kuwait Finance House (Kuwait)","Saudi National Bank (Saudi Arabia)","Al Rajhi Bank (Saudi Arabia)","Riyad Bank (Saudi Arabia)",
+    "SABB (Saudi Arabia)","Bank Hapoalim (Israel)","Bank Leumi (Israel)","Mizrahi Tefahot (Israel)",
+    "Bank Muscat (Oman)","National Bank of Bahrain (Bahrain)","Bank of Jordan (Jordan)","Bank Audi (Lebanon)",
+    // Asia - China
+    "ICBC (China)","China Construction Bank (China)","Agricultural Bank of China (China)","Bank of China (China)",
+    "Bank of Communications (China)","China Merchants Bank (China)","Industrial Bank (China)","CITIC Bank (China)",
+    "Shanghai Pudong Development Bank (China)","Postal Savings Bank of China (China)",
+    // Asia - Japan
+    "Mitsubishi UFJ (Japan)","SMBC Group (Japan)","Mizuho Financial (Japan)","Nomura (Japan)",
+    "Resona Holdings (Japan)","Sumitomo Mitsui Trust (Japan)","MUFG Bank (Japan)","Shinsei Bank (Japan)",
+    // Asia - Korea
+    "KB Kookmin Bank (South Korea)","Shinhan Bank (South Korea)","Hana Bank (South Korea)","Woori Bank (South Korea)",
+    "IBK Industrial Bank (South Korea)","NongHyup Bank (South Korea)",
+    // Asia - Southeast
+    "DBS Bank (Singapore)","OCBC Bank (Singapore)","UOB (Singapore)","Maybank (Malaysia)",
+    "CIMB Bank (Malaysia)","Public Bank (Malaysia)","RHB Bank (Malaysia)","Hong Leong Bank (Malaysia)",
+    "Bangkok Bank (Thailand)","Kasikornbank (Thailand)","SCB (Thailand)","Krungthai Bank (Thailand)",
+    "Bank Mandiri (Indonesia)","BRI (Indonesia)","BCA (Indonesia)","BNI (Indonesia)",
+    "BDO Unibank (Philippines)","BPI (Philippines)","Metrobank (Philippines)","Landbank (Philippines)",
+    "Vietcombank (Vietnam)","VietinBank (Vietnam)","BIDV (Vietnam)","Techcombank (Vietnam)",
+    // Asia - India
+    "State Bank of India (India)","HDFC Bank (India)","ICICI Bank (India)","Axis Bank (India)",
+    "Kotak Mahindra Bank (India)","Punjab National Bank (India)","Bank of Baroda (India)","Canara Bank (India)",
+    "Union Bank of India (India)","IDBI Bank (India)","Yes Bank (India)","IndusInd Bank (India)",
+    // Asia - Sri Lanka
+    "Commercial Bank of Ceylon (Sri Lanka)","Hatton National Bank (Sri Lanka)","Sampath Bank (Sri Lanka)","Bank of Ceylon (Sri Lanka)",
+    "Peoples Bank (Sri Lanka)","NDB Bank (Sri Lanka)","Seylan Bank (Sri Lanka)","Union Bank of Colombo (Sri Lanka)",
+    // Asia - Others
+    "Bank of the Philippine Islands (Philippines)","Mongolian National Bank (Mongolia)","Kazakhstan Halyk Bank (Kazakhstan)","Kaspi Bank (Kazakhstan)",
+    "Bank of Georgia (Georgia)","TBC Bank (Georgia)","Ameriabank (Armenia)","Kapital Bank (Azerbaijan)",
+    // Oceania
+    "National Australia Bank (Australia)","Commonwealth Bank (Australia)","Westpac (Australia)","ANZ (Australia)",
+    "Macquarie Bank (Australia)","Bendigo Bank (Australia)","ANZ Bank New Zealand (New Zealand)","ASB Bank (New Zealand)",
+    "Bank of New Zealand (New Zealand)","Westpac NZ (New Zealand)",
+    // Canada
+    "Royal Bank of Canada (Canada)","TD Bank (Canada)","Scotiabank (Canada)","BMO (Canada)",
+    "CIBC (Canada)","National Bank of Canada (Canada)","Desjardins (Canada)","HSBC Canada (Canada)",
+    // Latin America
+    "Banco do Brasil (Brazil)","Itaú Unibanco (Brazil)","Bradesco (Brazil)","Caixa Econômica Federal (Brazil)",
+    "BTG Pactual (Brazil)","Banco Santander Brasil (Brazil)","Banco de Chile (Chile)","Banco de Bogotá (Colombia)",
+    "Bancolombia (Colombia)","BBVA México (Mexico)","Banorte (Mexico)","Inbursa (Mexico)",
+    "Banco de Credito (Peru)","BBVA Continental (Peru)","Banco Pichincha (Ecuador)","Banco Nacional de Bolivia (Bolivia)",
+    "Banco Central del Uruguay (Uruguay)","Banco Itaú Paraguay (Paraguay)",
+    // Africa
+    "Standard Bank (South Africa)","FirstRand (South Africa)","Absa Group (South Africa)","Nedbank (South Africa)",
+    "Capitec Bank (South Africa)","Ecobank (Africa)","Access Bank (Nigeria)","Zenith Bank (Nigeria)",
+    "GTBank (Nigeria)","First Bank of Nigeria (Nigeria)","UBA (Nigeria)","Stanbic IBTC (Nigeria)",
+    "Equity Bank (Kenya)","KCB Group (Kenya)","Co-operative Bank (Kenya)","NCBA Bank (Kenya)",
+    "CRDB Bank (Tanzania)","NMB Bank (Tanzania)","Commercial Bank of Ethiopia (Ethiopia)","Bank of Kigali (Rwanda)",
+    "Bank of Uganda (Uganda)","Stanbic Bank Uganda (Uganda)","Banque Nationale de Tunisie (Tunisia)","Attijariwafa Bank (Morocco)",
+    "BMCE Bank (Morocco)","Banque Misr (Egypt)","National Bank of Egypt (Egypt)","CIB Egypt (Egypt)",
+    "Bank of Algeria (Algeria)","Banco Nacional de Angola (Angola)","Standard Chartered Ghana (Ghana)"
+  ];
+
+  // ===== Levels with surcharge =====
+  // Base $6,000; each level adds $2,000
+  const LEVEL_SURCHARGE = 2000;
+  const BASE_PRICE = 6000;
+
+  const SWIFT_LEVELS = [
+    { value: "level8",  label: "Level 8",  price: BASE_PRICE + LEVEL_SURCHARGE * 0 },
+    { value: "level12", label: "Level 12", price: BASE_PRICE + LEVEL_SURCHARGE * 1 },
+    { value: "level14", label: "Level 14", price: BASE_PRICE + LEVEL_SURCHARGE * 2 },
+    { value: "level16", label: "Level 16", price: BASE_PRICE + LEVEL_SURCHARGE * 3 },
+    { value: "level18", label: "Level 18", price: BASE_PRICE + LEVEL_SURCHARGE * 4 },
+    { value: "level22", label: "Level 22", price: BASE_PRICE + LEVEL_SURCHARGE * 5 },
+    { value: "level26", label: "Level 26", price: BASE_PRICE + LEVEL_SURCHARGE * 6 },
+    { value: "root",    label: "Root",     price: BASE_PRICE + LEVEL_SURCHARGE * 7 }
+  ];
+
+  // Services ඩේටා
   const SERVICES = [
     {
-      id: "s0", // මේක අලුත්ම එක
+      id: "s0",
       name: "Custom POS Terminal Software",
       desc: "Tailor-made POS software for card machines. Accept payments, manage inventory, and track sales in real-time.",
       price: 49.00,
@@ -143,12 +477,32 @@
       emoji: "📱",
       badge: "Premium",
       type: "service"
+    },
+    // ✅ අලුත් item එක — BO SWIFT Access
+    {
+      id: "s7",
+      name: "BO SWIFT Access",
+      desc: "Select a bank and access level. Secure SWIFT access with instant provisioning.",
+      price: BASE_PRICE,
+      oldPrice: null,
+      emoji: "🏦",
+      badge: "New",
+      type: "service",
+      hasDropdowns: true,
+      dropdown1Label: "Bank",
+      dropdown1Options: WORLD_BANKS.map(b => ({ value: b, label: b })),
+      dropdown2Label: "Level",
+      dropdown2Options: SWIFT_LEVELS,
+      notices: [
+        { text: "⏱️ 24h Rental Only", cls: "notice-time" },
+        { text: "₿ Crypto Payment Only", cls: "notice-crypto" }
+      ]
     }
   ];
 
   const grid = document.getElementById("servicesGrid");
 
-  // Services ටික Render කිරීම
+  // Services Render කිරීම
   grid.innerHTML = SERVICES.map(s => `
     <div class="product-card">
       <div class="product-img">
@@ -158,26 +512,140 @@
       <div class="product-body">
         <div class="product-name">${s.name}</div>
         <div class="product-desc">${s.desc}</div>
+        ${s.notices ? `<div class="service-notice">${s.notices.map(n => `<span class="${n.cls}">${n.text}</span>`).join("")}</div>` : ""}
         <div class="product-foot">
           <div class="price-box">
             <span class="product-price">$${s.price.toFixed(2)}</span>
             ${s.oldPrice ? `<span class="product-old-price">$${s.oldPrice.toFixed(2)}</span>` : ""}
           </div>
-          <button class="add-btn" onclick="addServiceToCart('${s.id}')">Add</button>
+          <button class="add-btn" onclick="${s.hasDropdowns ? `openDropdownModal('${s.id}')` : `addServiceToCart('${s.id}')`}">
+            ${s.hasDropdowns ? "Select" : "Add"}
+          </button>
         </div>
       </div>
     </div>
   `).join("");
 
-  // Service එකක් Cart එකට එකතු කිරීමේ function එක
+  // ====== Dropdown Modal Logic ======
+  let currentServiceId = null;
+
+  const overlay = document.getElementById("dropdownModalOverlay");
+  const modalItemName = document.getElementById("modalItemName");
+  const modalItemDesc = document.getElementById("modalItemDesc");
+  const dropdown1 = document.getElementById("dropdown1");
+  const dropdown2 = document.getElementById("dropdown2");
+  const label1 = document.getElementById("label1");
+  const label2 = document.getElementById("label2");
+  const ppBase = document.getElementById("ppBase");
+  const ppSurcharge = document.getElementById("ppSurcharge");
+  const ppTotal = document.getElementById("ppTotal");
+
+  function money(n) {
+    return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function updatePricePreview() {
+    const service = SERVICES.find(s => s.id === currentServiceId);
+    if (!service || !service.hasDropdowns) return;
+
+    const opt2 = service.dropdown2Options.find(o => o.value === dropdown2.value);
+    const base = service.price;
+    const total = opt2 && opt2.price ? opt2.price : base;
+    const surcharge = Math.max(0, total - base);
+
+    ppBase.textContent = money(base);
+    ppSurcharge.textContent = "+" + money(surcharge);
+    ppTotal.textContent = money(total);
+  }
+
+  function openDropdownModal(id) {
+    const service = SERVICES.find(s => s.id === id);
+    if (!service || !service.hasDropdowns) return;
+
+    currentServiceId = id;
+    modalItemName.textContent = service.name;
+    modalItemDesc.textContent = service.desc;
+    label1.textContent = service.dropdown1Label;
+    label2.textContent = service.dropdown2Label;
+
+    // Dropdown 1 fill
+    dropdown1.innerHTML = service.dropdown1Options
+      .map(o => `<option value="${o.value}">${o.label}</option>`)
+      .join("");
+
+    // Dropdown 2 fill
+    dropdown2.innerHTML = service.dropdown2Options
+      .map(o => `<option value="${o.value}">${o.label} — ${money(o.price || service.price)}</option>`)
+      .join("");
+
+    updatePricePreview();
+    overlay.classList.add("active");
+  }
+
+  function closeDropdownModal() {
+    overlay.classList.remove("active");
+    currentServiceId = null;
+  }
+
+  dropdown2.addEventListener("change", updatePricePreview);
+
+  function confirmDropdownSelection() {
+    const service = SERVICES.find(s => s.id === currentServiceId);
+    if (!service) return;
+
+    const opt1 = service.dropdown1Options.find(o => o.value === dropdown1.value);
+    const opt2 = service.dropdown2Options.find(o => o.value === dropdown2.value);
+
+    const selectedPrice = opt2 && opt2.price ? opt2.price : service.price;
+
+    const cartItemId = `${service.id}__${encodeURIComponent(opt1.value)}__${opt2.value}`;
+
+    let cart = JSON.parse(localStorage.getItem("zenoswap_cart") || "[]");
+    const existing = cart.find(i => i.id === cartItemId);
+
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({
+        id: cartItemId,
+        name: `${service.name} — ${opt1.label} / ${opt2.label}`,
+        desc: service.desc,
+        price: selectedPrice,
+        emoji: service.emoji,
+        type: "service",
+        options: {
+          bank: opt1.value,
+          level: opt2.value
+        },
+        rentalTime: "24 hours (strict)",
+        paymentMethod: "Crypto only",
+        qty: 1
+      });
+    }
+
+    localStorage.setItem("zenoswap_cart", JSON.stringify(cart));
+
+    closeDropdownModal();
+    alert(
+      `✅ ${service.name} added to cart!\n` +
+      `Bank: ${opt1.label}\n` +
+      `Level: ${opt2.label}\n` +
+      `Total: ${money(selectedPrice)}\n\n` +
+      `⏱️ Rental time: STRICTLY 24 HOURS\n` +
+      `₿ Payment: CRYPTO ONLY`
+    );
+  }
+
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeDropdownModal();
+  });
+
+  // ====== සාමාන්‍ය Add to Cart ======
   function addServiceToCart(id) {
     const service = SERVICES.find(s => s.id === id);
     if (!service) return;
 
-    // Local storage එකේ තියෙන පරණ cart එක ගන්නවා
     let cart = JSON.parse(localStorage.getItem("zenoswap_cart") || "[]");
-
-    // දැනටමත් cart එකේ තියෙනවද බලනවා
     const existing = cart.find(i => i.id === id);
     if (existing) {
       existing.qty += 1;
@@ -185,10 +653,7 @@
       cart.push({ ...service, qty: 1 });
     }
 
-    // Save කරනවා
     localStorage.setItem("zenoswap_cart", JSON.stringify(cart));
-
-    // User ට පෙන්නන්න Toast එකක්
     alert(`✅ ${service.name} added to cart!\nGo to shop to checkout.`);
   }
 </script>
