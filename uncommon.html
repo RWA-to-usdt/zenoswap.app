@@ -25,7 +25,91 @@
     font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
   }
 
-  /* Dropdown modal styles (items add කරනකොට use වෙනවා) */
+  /* Product image gallery */
+  .product-img.gallery {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #f9fafb;
+  }
+  .product-img.gallery img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.2s;
+  }
+  .gallery-arrows {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    pointer-events: none;
+  }
+  .gallery-arrows button {
+    pointer-events: auto;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.9);
+    color: #111827;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .gallery-arrows button:hover { background: #fff; }
+  .gallery-dots {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+  }
+  .gallery-dots span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.55);
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
+  }
+  .gallery-dots span.active { background: #4f46e5; }
+
+  /* Highlight list */
+  .product-highlights {
+    margin: 10px 0 4px;
+    padding: 0;
+    list-style: none;
+    font-size: 12.5px;
+    color: #4b5563;
+    line-height: 1.55;
+  }
+  .product-highlights li {
+    position: relative;
+    padding-left: 14px;
+    margin-bottom: 3px;
+  }
+  .product-highlights li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #4f46e5;
+    font-weight: 700;
+  }
+  .product-tagline {
+    margin-top: 8px;
+    font-size: 12px;
+    font-style: italic;
+    color: #6b7280;
+  }
+
+  /* Dropdown modal styles */
   .dropdown-modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.6);
     display: none; align-items: center; justify-content: center;
@@ -69,7 +153,6 @@
   .price-preview .pp-row:last-child { margin-bottom: 0; }
   .price-preview .pp-total { font-size: 18px; font-weight: 700; color: #111827; }
   .price-preview .pp-total span { color: #4f46e5; }
-
   .warning-box {
     background: #fef2f2; border: 1px solid #fecaca;
     border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
@@ -80,7 +163,6 @@
   .warning-box .warn-text strong { display: block; font-size: 13px; margin-bottom: 2px; }
   .warning-box.crypto { background: #fffbeb; border-color: #fde68a; }
   .warning-box.crypto .warn-text { color: #92400e; }
-
   .dropdown-modal-actions { display: flex; gap: 10px; margin-top: 20px; }
   .dropdown-modal-actions button {
     flex: 1; padding: 12px; border-radius: 10px; font-size: 15px;
@@ -139,16 +221,16 @@
   <h1>Uncommon Items</h1>
   <p>Special, limited-access services that don't fit the ordinary catalogue.</p>
   <div class="hero-badges">
-    <span>⏱️ 24h rentals only</span>
-    <span>₿ Crypto payments only</span>
-    <span>🔒 Limited access</span>
+    <span>🛋️ Cozy lifestyle gear</span>
+    <span>🎮 Gaming-ready</span>
+    <span>📖 Reading-friendly</span>
   </div>
 </section>
 
 <section class="products">
   <div class="section-head">
-    <h2>Special Services</h2>
-    <p>Click "Select" to choose your options</p>
+    <h2>Special Items</h2>
+    <p>Hand-picked products that don't fit the ordinary catalogue</p>
   </div>
 
   <div class="product-grid" id="uncommonGrid">
@@ -156,7 +238,7 @@
   </div>
 </section>
 
-<!-- Dropdown Modal (items add කරනකොට use වෙනවා) -->
+<!-- Dropdown Modal (for future dropdown items) -->
 <div class="dropdown-modal-overlay" id="dropdownModalOverlay">
   <div class="dropdown-modal">
     <h3 id="modalItemName">Select Options</h3>
@@ -184,21 +266,6 @@
       <div class="pp-row">
         <span class="pp-total">Total</span>
         <span class="pp-total" id="ppTotal">$0.00</span>
-      </div>
-    </div>
-
-    <div class="warning-box">
-      <span class="warn-icon">⏱️</span>
-      <div class="warn-text">
-        <strong>Rental time: STRICTLY 24 HOURS</strong>
-        Access expires exactly 24 hours after activation. No extensions, no refunds after activation.
-      </div>
-    </div>
-    <div class="warning-box crypto">
-      <span class="warn-icon">₿</span>
-      <div class="warn-text">
-        <strong>Payment: CRYPTO ONLY</strong>
-        We accept cryptocurrency payments only (BTC, ETH, USDT). No cards, no PayPal, no bank transfers.
       </div>
     </div>
 
@@ -238,25 +305,29 @@
 
 <script>
   // ===== UNCOMMON ITEMS =====
-  // දැනට හිස්. ඔයා items දුන්නම, මෙතනට add කරන්න.
-  // Format එක:
-  // {
-  //   id: "u1",
-  //   name: "Item Name",
-  //   desc: "Item description",
-  //   price: 1000,
-  //   oldPrice: null,
-  //   emoji: "🔑",
-  //   badge: "Limited",
-  //   type: "service",
-  //   hasDropdowns: true,  // dropdown ඕන නම් true
-  //   dropdown1Label: "Option 1",
-  //   dropdown1Options: [{ value: "a", label: "A" }, ...],
-  //   dropdown2Label: "Option 2",
-  //   dropdown2Options: [{ value: "x", label: "X", price: 1000 }, ...],
-  //   notices: [{ text: "⏱️ 24h Rental Only", cls: "notice-time" }, ...]
-  // }
-  const UNCOMMON_ITEMS = [];
+  const UNCOMMON_ITEMS = [
+    {
+      id: "u1",
+      name: "Ribbed Corduroy Reading & Gaming Backrest Pillow",
+      desc: "An ergonomic backrest pillow engineered for comfortable reading, laptop or tablet work, and extended gaming sessions in bed or on the couch. Crafted with plush ribbed corduroy and practical side storage, it keeps everyday essentials within easy reach.",
+      price: 29.00,
+      oldPrice: 59.00,
+      emoji: "🛋️",
+      badge: "New",
+      type: "product",
+      images: ["images/unco1.jpeg", "images/unco2.jpeg", "images/unco3.jpeg"],
+      hasDropdowns: false,
+      highlights: [
+        "Ergonomic back & neck support with contoured headrest roll",
+        "Built-in side armrests & pockets for controller, phone, remote, glasses, or notebook",
+        "Plush ribbed corduroy finish for a cozy feel and clean, modern look",
+        "Easy carry handle for moving between bed, sofa, or lounge",
+        "Color options: Soft Silver Mist (Grey), Blush Pink, Warm Bronze Gold, Ivory Cream"
+      ],
+      tagline: "Sink into comfort — support for every page, every level, every night.",
+      colorOptions: ["Soft Silver Mist (Grey)", "Blush Pink", "Warm Bronze Gold", "Ivory Cream"]
+    }
+  ];
 
   const grid = document.getElementById("uncommonGrid");
 
@@ -269,31 +340,98 @@
       </div>
     `;
   } else {
-    grid.innerHTML = UNCOMMON_ITEMS.map(s => `
-      <div class="product-card uncommon">
-        <div class="product-img">
-          ${s.badge ? `<span class="product-badge">${s.badge}</span>` : ""}
-          <span style="font-size: 64px;">${s.emoji}</span>
-        </div>
-        <div class="product-body">
-          <div class="product-name">${s.name}</div>
-          <div class="product-desc">${s.desc}</div>
-          ${s.notices ? `<div class="service-notice">${s.notices.map(n => `<span class="${n.cls}">${n.text}</span>`).join("")}</div>` : ""}
-          <div class="product-foot">
-            <div class="price-box">
-              <span class="product-price">$${s.price.toLocaleString("en-US", {minimumFractionDigits:2})}</span>
-              ${s.oldPrice ? `<span class="product-old-price">$${s.oldPrice.toFixed(2)}</span>` : ""}
+    grid.innerHTML = UNCOMMON_ITEMS.map(s => {
+      // Image gallery HTML
+      let imgHTML = "";
+      if (s.images && s.images.length > 0) {
+        imgHTML = `
+          <div class="product-img gallery">
+            ${s.badge ? `<span class="product-badge">${s.badge}</span>` : ""}
+            <img id="gallery-img-${s.id}" src="${s.images[0]}" alt="${s.name}" />
+            ${s.images.length > 1 ? `
+              <div class="gallery-arrows">
+                <button onclick="changeImage('${s.id}', -1)">‹</button>
+                <button onclick="changeImage('${s.id}', 1)">›</button>
+              </div>
+              <div class="gallery-dots" id="gallery-dots-${s.id}">
+                ${s.images.map((_, i) => `<span class="${i === 0 ? 'active' : ''}"></span>`).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      } else {
+        imgHTML = `
+          <div class="product-img">
+            ${s.badge ? `<span class="product-badge">${s.badge}</span>` : ""}
+            <span style="font-size: 64px;">${s.emoji}</span>
+          </div>
+        `;
+      }
+
+      // Highlights HTML
+      let highlightsHTML = "";
+      if (s.highlights && s.highlights.length > 0) {
+        highlightsHTML = `<ul class="product-highlights">${s.highlights.map(h => `<li>${h}</li>`).join("")}</ul>`;
+      }
+
+      // Tagline HTML
+      let taglineHTML = s.tagline ? `<div class="product-tagline">“${s.tagline}”</div>` : "";
+
+      // Notices HTML
+      let noticesHTML = "";
+      if (s.notices) {
+        noticesHTML = `<div class="service-notice">${s.notices.map(n => `<span class="${n.cls}">${n.text}</span>`).join("")}</div>`;
+      }
+
+      return `
+        <div class="product-card uncommon">
+          ${imgHTML}
+          <div class="product-body">
+            <div class="product-name">${s.name}</div>
+            <div class="product-desc">${s.desc}</div>
+            ${highlightsHTML}
+            ${taglineHTML}
+            ${noticesHTML}
+            <div class="product-foot">
+              <div class="price-box">
+                <span class="product-price">$${s.price.toLocaleString("en-US", {minimumFractionDigits:2})}</span>
+                ${s.oldPrice ? `<span class="product-old-price">$${s.oldPrice.toFixed(2)}</span>` : ""}
+              </div>
+              <button class="add-btn" onclick="${s.hasDropdowns ? `openDropdownModal('${s.id}')` : `addItemToCart('${s.id}')`}">
+                ${s.hasDropdowns ? "Select" : "Add"}
+              </button>
             </div>
-            <button class="add-btn" onclick="${s.hasDropdowns ? `openDropdownModal('${s.id}')` : `addItemToCart('${s.id}')`}">
-              ${s.hasDropdowns ? "Select" : "Add"}
-            </button>
           </div>
         </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
 
-  // ====== Dropdown Modal Logic (items add කරනකොට ready) ======
+  // ====== Image gallery logic ======
+  const galleryState = {};
+
+  function changeImage(itemId, direction) {
+    const item = UNCOMMON_ITEMS.find(s => s.id === itemId);
+    if (!item || !item.images) return;
+
+    if (!galleryState[itemId]) galleryState[itemId] = 0;
+    let next = galleryState[itemId] + direction;
+    if (next < 0) next = item.images.length - 1;
+    if (next >= item.images.length) next = 0;
+    galleryState[itemId] = next;
+
+    const imgEl = document.getElementById(`gallery-img-${itemId}`);
+    if (imgEl) imgEl.src = item.images[next];
+
+    const dotsEl = document.getElementById(`gallery-dots-${itemId}`);
+    if (dotsEl) {
+      [...dotsEl.children].forEach((dot, i) => {
+        dot.classList.toggle("active", i === next);
+      });
+    }
+  }
+
+  // ====== Dropdown Modal Logic ======
   let currentItemId = null;
 
   const overlay = document.getElementById("dropdownModalOverlay");
@@ -377,20 +515,13 @@
         emoji: item.emoji,
         type: "uncommon",
         options: { option1: opt1.value, option2: opt2.value },
-        rentalTime: "24 hours (strict)",
-        paymentMethod: "Crypto only",
         qty: 1
       });
     }
 
     localStorage.setItem("zenoswap_cart", JSON.stringify(cart));
     closeDropdownModal();
-    alert(
-      `✅ ${item.name} added to cart!\n` +
-      `Option 1: ${opt1.label}\n` +
-      `Option 2: ${opt2.label}\n` +
-      `Total: ${money(selectedPrice)}`
-    );
+    alert(`✅ ${item.name} added to cart!\nTotal: ${money(selectedPrice)}`);
   }
 
   overlay.addEventListener("click", (e) => {
@@ -407,7 +538,15 @@
     if (existing) {
       existing.qty += 1;
     } else {
-      cart.push({ ...item, qty: 1 });
+      cart.push({
+        id: item.id,
+        name: item.name,
+        desc: item.desc,
+        price: item.price,
+        emoji: item.emoji,
+        type: "uncommon",
+        qty: 1
+      });
     }
 
     localStorage.setItem("zenoswap_cart", JSON.stringify(cart));
