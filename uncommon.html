@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uncommon Items — ZenoSwap</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+  .uncommon-hero {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4f46e5 100%);
+    color: #fff;
+    padding: 70px 24px;
+    text-align: center;
+  }
+  .uncommon-hero h1 { font-size: 38px; margin: 0 0 12px; letter-spacing: -0.5px; }
+  .uncommon-hero p { font-size: 16px; opacity: 0.9; max-width: 560px; margin: 0 auto; }
+  .uncommon-hero .hero-badges {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px;
+  }
+  .uncommon-hero .hero-badges span {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+  }
+
+  /* Dropdown modal styles (items add කරනකොට use වෙනවා) */
+  .dropdown-modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1000; padding: 20px;
+  }
+  .dropdown-modal-overlay.active { display: flex; }
+  .dropdown-modal {
+    background: #fff; border-radius: 16px; max-width: 460px; width: 100%;
+    padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    animation: modalPop 0.2s ease; max-height: 92vh; overflow-y: auto;
+  }
+  @keyframes modalPop {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .dropdown-modal h3 { margin: 0 0 6px; font-size: 20px; color: #111827; }
+  .dropdown-modal .modal-sub { margin: 0 0 18px; font-size: 14px; color: #6b7280; }
+  .dropdown-field { margin-bottom: 16px; }
+  .dropdown-field label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: #374151; margin-bottom: 6px;
+  }
+  .dropdown-field select {
+    width: 100%; padding: 12px 14px; border: 1px solid #d1d5db;
+    border-radius: 10px; font-size: 15px; background: #fff;
+    color: #111827; cursor: pointer; outline: none;
+    transition: border-color 0.15s;
+  }
+  .dropdown-field select:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+  }
+  .price-preview {
+    background: #f9fafb; border: 1px solid #e5e7eb;
+    border-radius: 12px; padding: 14px 16px; margin: 4px 0 16px;
+  }
+  .price-preview .pp-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; color: #6b7280; margin-bottom: 6px;
+  }
+  .price-preview .pp-row:last-child { margin-bottom: 0; }
+  .price-preview .pp-total { font-size: 18px; font-weight: 700; color: #111827; }
+  .price-preview .pp-total span { color: #4f46e5; }
+
+  .warning-box {
+    background: #fef2f2; border: 1px solid #fecaca;
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .warning-box .warn-icon { font-size: 18px; line-height: 1; margin-top: 1px; }
+  .warning-box .warn-text { font-size: 13px; color: #991b1b; line-height: 1.45; }
+  .warning-box .warn-text strong { display: block; font-size: 13px; margin-bottom: 2px; }
+  .warning-box.crypto { background: #fffbeb; border-color: #fde68a; }
+  .warning-box.crypto .warn-text { color: #92400e; }
+
+  .dropdown-modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .dropdown-modal-actions button {
+    flex: 1; padding: 12px; border-radius: 10px; font-size: 15px;
+    font-weight: 600; cursor: pointer; border: none;
+    transition: opacity 0.15s;
+  }
+  .dropdown-modal-actions button:hover { opacity: 0.88; }
+  .btn-cancel { background: #f3f4f6; color: #374151; }
+  .btn-confirm { background: #4f46e5; color: #fff; }
+
+  .service-notice { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .service-notice span {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 8px; border-radius: 999px;
+  }
+  .notice-time { background: #fef2f2; color: #991b1b; }
+  .notice-crypto { background: #fffbeb; color: #92400e; }
+
+  .product-card.uncommon {
+    border: 1px solid #e0e7ff;
+    box-shadow: 0 4px 18px rgba(79,70,229,0.08);
+  }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: #6b7280;
+  }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 14px; }
+  .empty-state h3 { margin: 0 0 8px; font-size: 18px; color: #374151; }
+  .empty-state p { margin: 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">Z</span>
+      <span>zenoswap</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Shop</a>
+      <a href="services.html">Services</a>
+      <a href="uncommon.html" style="color:#4f46e5; font-weight:600;">Uncommon</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="returns.html">Returns</a>
+    </nav>
+    <a href="index.html" class="back-link">← Back to shop</a>
+  </div>
+</header>
+
+<section class="uncommon-hero">
+  <h1>Uncommon Items</h1>
+  <p>Special, limited-access services that don't fit the ordinary catalogue.</p>
+  <div class="hero-badges">
+    <span>⏱️ 24h rentals only</span>
+    <span>₿ Crypto payments only</span>
+    <span>🔒 Limited access</span>
+  </div>
+</section>
+
+<section class="products">
+  <div class="section-head">
+    <h2>Special Services</h2>
+    <p>Click "Select" to choose your options</p>
+  </div>
+
+  <div class="product-grid" id="uncommonGrid">
+    <!-- Uncommon items loaded by JS -->
+  </div>
+</section>
+
+<!-- Dropdown Modal (items add කරනකොට use වෙනවා) -->
+<div class="dropdown-modal-overlay" id="dropdownModalOverlay">
+  <div class="dropdown-modal">
+    <h3 id="modalItemName">Select Options</h3>
+    <p class="modal-sub" id="modalItemDesc"></p>
+
+    <div class="dropdown-field">
+      <label for="dropdown1" id="label1">Option 1</label>
+      <select id="dropdown1"></select>
+    </div>
+
+    <div class="dropdown-field">
+      <label for="dropdown2" id="label2">Option 2</label>
+      <select id="dropdown2"></select>
+    </div>
+
+    <div class="price-preview">
+      <div class="pp-row">
+        <span>Base price</span>
+        <span id="ppBase">$0.00</span>
+      </div>
+      <div class="pp-row">
+        <span>Option surcharge</span>
+        <span id="ppSurcharge">+$0.00</span>
+      </div>
+      <div class="pp-row">
+        <span class="pp-total">Total</span>
+        <span class="pp-total" id="ppTotal">$0.00</span>
+      </div>
+    </div>
+
+    <div class="warning-box">
+      <span class="warn-icon">⏱️</span>
+      <div class="warn-text">
+        <strong>Rental time: STRICTLY 24 HOURS</strong>
+        Access expires exactly 24 hours after activation. No extensions, no refunds after activation.
+      </div>
+    </div>
+    <div class="warning-box crypto">
+      <span class="warn-icon">₿</span>
+      <div class="warn-text">
+        <strong>Payment: CRYPTO ONLY</strong>
+        We accept cryptocurrency payments only (BTC, ETH, USDT). No cards, no PayPal, no bank transfers.
+      </div>
+    </div>
+
+    <div class="dropdown-modal-actions">
+      <button class="btn-cancel" onclick="closeDropdownModal()">Cancel</button>
+      <button class="btn-confirm" onclick="confirmDropdownSelection()">Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-col footer-brand">
+      <div class="logo"><span class="logo-mark">Z</span><span>zenoswap</span></div>
+      <p class="footer-desc">Premium tech accessories, honest prices, shipped worldwide.</p>
+      <div class="social-row">
+        <a href="#" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+        <a href="#" aria-label="Twitter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-col"><h4>Shop</h4><ul><li><a href="index.html">All Products</a></li><li><a href="#">Audio</a></li><li><a href="#">Wearables</a></li><li><a href="#">Accessories</a></li><li><a href="#">Smart Home</a></li></ul></div>
+    <div class="footer-col"><h4>Customer Care</h4><ul><li><a href="contact.html">Contact Us</a></li><li><a href="returns.html">Return & Refund</a></li><li><a href="shipping.html">Shipping Info</a></li><li><a href="#">FAQ</a></li><li><a href="#">Track Order</a></li></ul></div>
+    <div class="footer-col"><h4>Company</h4><ul><li><a href="about.html">About Us</a></li><li><a href="services.html">Digital Services</a></li><li><a href="uncommon.html">Uncommon Items</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms & Conditions</a></li></ul></div>
+    <div class="footer-col">
+      <h4>Get in Touch</h4>
+      <ul class="contact-list">
+        <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>support@zenoswap.app</li>
+        <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>+1 (415) 555-0142</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 ZenoSwap Inc. All rights reserved.</p>
+    <p class="footer-legal"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="returns.html">Returns</a> · <a href="shipping.html">Shipping</a></p>
+  </div>
+</footer>
+
+<script>
+  // ===== UNCOMMON ITEMS =====
+  // දැනට හිස්. ඔයා items දුන්නම, මෙතනට add කරන්න.
+  // Format එක:
+  // {
+  //   id: "u1",
+  //   name: "Item Name",
+  //   desc: "Item description",
+  //   price: 1000,
+  //   oldPrice: null,
+  //   emoji: "🔑",
+  //   badge: "Limited",
+  //   type: "service",
+  //   hasDropdowns: true,  // dropdown ඕන නම් true
+  //   dropdown1Label: "Option 1",
+  //   dropdown1Options: [{ value: "a", label: "A" }, ...],
+  //   dropdown2Label: "Option 2",
+  //   dropdown2Options: [{ value: "x", label: "X", price: 1000 }, ...],
+  //   notices: [{ text: "⏱️ 24h Rental Only", cls: "notice-time" }, ...]
+  // }
+  const UNCOMMON_ITEMS = [];
+
+  const grid = document.getElementById("uncommonGrid");
+
+  if (UNCOMMON_ITEMS.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h3>No uncommon items yet</h3>
+        <p>New special items will appear here soon.</p>
+      </div>
+    `;
+  } else {
+    grid.innerHTML = UNCOMMON_ITEMS.map(s => `
+      <div class="product-card uncommon">
+        <div class="product-img">
+          ${s.badge ? `<span class="product-badge">${s.badge}</span>` : ""}
+          <span style="font-size: 64px;">${s.emoji}</span>
+        </div>
+        <div class="product-body">
+          <div class="product-name">${s.name}</div>
+          <div class="product-desc">${s.desc}</div>
+          ${s.notices ? `<div class="service-notice">${s.notices.map(n => `<span class="${n.cls}">${n.text}</span>`).join("")}</div>` : ""}
+          <div class="product-foot">
+            <div class="price-box">
+              <span class="product-price">$${s.price.toLocaleString("en-US", {minimumFractionDigits:2})}</span>
+              ${s.oldPrice ? `<span class="product-old-price">$${s.oldPrice.toFixed(2)}</span>` : ""}
+            </div>
+            <button class="add-btn" onclick="${s.hasDropdowns ? `openDropdownModal('${s.id}')` : `addItemToCart('${s.id}')`}">
+              ${s.hasDropdowns ? "Select" : "Add"}
+            </button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // ====== Dropdown Modal Logic (items add කරනකොට ready) ======
+  let currentItemId = null;
+
+  const overlay = document.getElementById("dropdownModalOverlay");
+  const modalItemName = document.getElementById("modalItemName");
+  const modalItemDesc = document.getElementById("modalItemDesc");
+  const dropdown1 = document.getElementById("dropdown1");
+  const dropdown2 = document.getElementById("dropdown2");
+  const label1 = document.getElementById("label1");
+  const label2 = document.getElementById("label2");
+  const ppBase = document.getElementById("ppBase");
+  const ppSurcharge = document.getElementById("ppSurcharge");
+  const ppTotal = document.getElementById("ppTotal");
+
+  function money(n) {
+    return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function updatePricePreview() {
+    const item = UNCOMMON_ITEMS.find(s => s.id === currentItemId);
+    if (!item || !item.hasDropdowns) return;
+
+    const opt2 = item.dropdown2Options.find(o => o.value === dropdown2.value);
+    const base = item.price;
+    const total = opt2 && opt2.price ? opt2.price : base;
+    const surcharge = Math.max(0, total - base);
+
+    ppBase.textContent = money(base);
+    ppSurcharge.textContent = "+" + money(surcharge);
+    ppTotal.textContent = money(total);
+  }
+
+  function openDropdownModal(id) {
+    const item = UNCOMMON_ITEMS.find(s => s.id === id);
+    if (!item || !item.hasDropdowns) return;
+
+    currentItemId = id;
+    modalItemName.textContent = item.name;
+    modalItemDesc.textContent = item.desc;
+    label1.textContent = item.dropdown1Label;
+    label2.textContent = item.dropdown2Label;
+
+    dropdown1.innerHTML = item.dropdown1Options
+      .map(o => `<option value="${o.value}">${o.label}</option>`)
+      .join("");
+
+    dropdown2.innerHTML = item.dropdown2Options
+      .map(o => `<option value="${o.value}">${o.label} — ${money(o.price || item.price)}</option>`)
+      .join("");
+
+    updatePricePreview();
+    overlay.classList.add("active");
+  }
+
+  function closeDropdownModal() {
+    overlay.classList.remove("active");
+    currentItemId = null;
+  }
+
+  dropdown2.addEventListener("change", updatePricePreview);
+
+  function confirmDropdownSelection() {
+    const item = UNCOMMON_ITEMS.find(s => s.id === currentItemId);
+    if (!item) return;
+
+    const opt1 = item.dropdown1Options.find(o => o.value === dropdown1.value);
+    const opt2 = item.dropdown2Options.find(o => o.value === dropdown2.value);
+    const selectedPrice = opt2 && opt2.price ? opt2.price : item.price;
+    const cartItemId = `${item.id}__${encodeURIComponent(opt1.value)}__${opt2.value}`;
+
+    let cart = JSON.parse(localStorage.getItem("zenoswap_cart") || "[]");
+    const existing = cart.find(i => i.id === cartItemId);
+
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({
+        id: cartItemId,
+        name: `${item.name} — ${opt1.label} / ${opt2.label}`,
+        desc: item.desc,
+        price: selectedPrice,
+        emoji: item.emoji,
+        type: "uncommon",
+        options: { option1: opt1.value, option2: opt2.value },
+        rentalTime: "24 hours (strict)",
+        paymentMethod: "Crypto only",
+        qty: 1
+      });
+    }
+
+    localStorage.setItem("zenoswap_cart", JSON.stringify(cart));
+    closeDropdownModal();
+    alert(
+      `✅ ${item.name} added to cart!\n` +
+      `Option 1: ${opt1.label}\n` +
+      `Option 2: ${opt2.label}\n` +
+      `Total: ${money(selectedPrice)}`
+    );
+  }
+
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeDropdownModal();
+  });
+
+  // ====== සාමාන්‍ය Add to Cart ======
+  function addItemToCart(id) {
+    const item = UNCOMMON_ITEMS.find(s => s.id === id);
+    if (!item) return;
+
+    let cart = JSON.parse(localStorage.getItem("zenoswap_cart") || "[]");
+    const existing = cart.find(i => i.id === id);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ ...item, qty: 1 });
+    }
+
+    localStorage.setItem("zenoswap_cart", JSON.stringify(cart));
+    alert(`✅ ${item.name} added to cart!\nGo to shop to checkout.`);
+  }
+</script>
+</body>
+</html>
